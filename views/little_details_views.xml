@@ -1,0 +1,242 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <data>
+        <record id="menu_shipping_deliveries_root" model="ir.ui.menu">
+            <field name="name">Shipping Deliveries</field>
+            <field name="parent_id" ref="sale.sale_menu_root"/>
+            <field name="sequence">30</field>
+        </record>
+
+        <menuitem id="menu_little_cab_root"
+                  name="Little Cab Dashboard"
+                  parent="menu_shipping_deliveries_root"
+                  sequence="2"/>   
+
+        <record id="view_little_cab_delivery_record_tree" model="ir.ui.view">
+            <field name="name">little.cab.delivery.record.tree</field>
+            <field name="model">little.cab.delivery.record</field>
+            <field name="arch" type="xml">     
+                <list string="Little Cab Deliveries" create="false" js_class="little_cab_delivery_tree"> 
+                    <field name="little_delivery_id"/>
+                    <field name="delivery_status"/>
+                    <field name="pickup_address_formatted" optional="hide"/>
+                    <field name="dropoff_address_formatted" optional="hide" />
+                    <field name="delivery_fee"/>
+                    <field name="created_at" optional="hide"/>
+                    <field name="updated_at" optional="hide"/>
+                    <field name="pickup_eta" optional="hide"/>
+                    <field name="dropoff_eta" optional="hide"/>
+                    <field name="manifest_reference" optional="hide"/>
+                    <field name="pickup_name"/>
+                    <field name="pickup_phone"/>
+                    <field name="dropoff_name"/>
+                    <field name="dropoff_phone"/> 
+                    <field name="courier_name"/>
+                    <field name="courier_phone"/>                    
+                    </list>
+            </field>
+        </record>  
+
+        <record id="view_little_cab_delivery_record_form" model="ir.ui.view">
+        <field name="name">little.cab.delivery.record.form</field>
+        <field name="model">little.cab.delivery.record</field>
+        <field name="arch" type="xml">
+            <form string="Little Cab Delivery Details" create="false">
+                <header>
+                    <button name="fetch_delivery_details"
+                            string="Sync Detail"
+                            type="object"
+                            class="oe_highlight"
+                            icon="fa-refresh"
+                            help="Synchronize delivery records with Little Cab API."/>
+                </header>
+            
+                <sheet>
+                    <group>
+                        <field name="little_delivery_id" readonly="1"/>
+                    </group>                    
+                    <notebook>
+                        <page string="Overview">
+                            <group>
+                                <group string="Basic Details">
+                                    <field name="delivery_status"/>
+                                    <field name="sale_order_id" string="Sales Order" readonly="1"/>
+                                    <field name="tracking_url" widget="url" text="Tracking Link"/>
+                                </group>
+                                <group string="Financials &amp; Timestamps">
+                                    <field name="delivery_fee"/>
+                                    <field name="currency_id"/>
+                                    <field name="created_at"/>
+                                    <field name="updated_at"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Pickup">
+                            <group>
+                                <group>
+                                    <field name="pickup_name"/>
+                                    <field name="pickup_phone"/>
+                                    <field name="pickup_address_formatted"/>
+                                    <field name="pickup_notes"/>
+                                </group>
+                                <group string="Estimated Times">
+                                    <field name="pickup_eta"/>
+                                    <field name="pickup_deadline"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Dropoff">
+                            <group>
+                                <group>
+                                    <field name="dropoff_name"/>
+                                    <field name="dropoff_phone"/>
+                                    <field name="dropoff_address_formatted"/>
+                                    <field name="dropoff_notes"/>
+                                </group>
+                                <group string="Estimated Times">
+                                    <field name="dropoff_eta"/>
+                                    <field name="dropoff_deadline"/>
+                                </group>
+                            </group>
+                        </page>
+
+                        <page string="Manifest">
+                            <group>
+                                <group>
+                                    <field name="manifest_reference"/>
+                                    <field name="manifest_description"/>
+                                    <field name="manifest_total_value"/>
+                                </group>
+                                <group string="Courier">
+                                    <field name="courier_name"/>
+                                    <field name="courier_phone"/>
+                                </group>
+                            </group>
+                            <separator string="Items"/>
+                            <field name="manifest_item_ids">
+                                <list string="Manifest Items" editable="bottom">
+                                    <field name="name"/>
+                                    <field name="quantity"/>
+                                    <field name="size"/>
+                                    <field name="price"/>
+                                    <field name="weight"/>
+                                    <field name="dimensions"/>
+                                    </list>
+                                </field>
+                            </page>
+
+                            <page string="Raw Data (Debug)">
+                                <field name="raw_delivery_details"/>
+                            </page>
+                        </notebook>
+                    </sheet>                
+                </form>
+            </field>
+        </record>
+
+        <record id="action_little_cab_delivery_records_main_window" model="ir.actions.act_window">
+            <field name="name">Little Cab Deliveries</field>
+            <field name="res_model">little.cab.delivery.record</field>
+            <field name="view_mode">list,form,search</field>         
+             <field name="view_ids" eval="[
+                (5, 0, 0),
+                (0, 0, {'view_mode': 'list', 'view_id': ref('view_little_cab_delivery_record_tree')}),
+                (0, 0, {'view_mode': 'form', 'view_id': ref('view_little_cab_delivery_record_form')}),
+
+            ]"/>
+            <field name="target">current</field>
+            <field name="help" type="html">
+                <p class="o_view_nocontent_smiling_face">
+                    No Little Cab Deliveries found.
+                </p><p>
+                    Use the 'Fetch Deliveries' wizard to import delivery data from Little Cab.
+                </p>
+            </field>
+        </record>
+
+        <menuitem id="menu_little_cab_list"
+                  name="Deliveries List" parent="menu_little_cab_root"
+                  action="action_little_cab_delivery_records_main_window"
+                  sequence="10"/>
+
+        <record id="action_little_cab_get_delivery_wizard" model="ir.actions.act_window">
+            <field name="name">Get Specific Little Cab Delivery</field>
+            <field name="res_model">little.cab.get.delivery.wizard</field>
+            <field name="view_mode">form</field>
+            <field name="target">new</field>
+            <field name="context">{}</field>
+        </record>
+
+        <record id="little_cab_get_delivery_wizard_form_view" model="ir.ui.view">
+            <field name="name">little.cab.get.delivery.wizard.form</field>
+            <field name="model">little.cab.get.delivery.wizard</field>
+            <field name="arch" type="xml">
+                <form string="Get Specific Little Cab Delivery">
+                    <group>
+                        <field name="little_delivery_id_input" string="Delivery ID"/>
+                    </group>
+                    <notebook>
+                        <page string="Overview">
+                            <group>
+                                <group string="Basic Details">
+                                    <field name="little_delivery_id"/>
+                                    <field name="delivery_status"/>
+                                    <field name="external_id"/>
+                                    <field name="tracking_url" widget="url"/>
+                                </group>
+                                <group string="Financials &amp; Timestamps">
+                                    <field name="delivery_fee" widget="monetary" options="{'currency_field': 'currency_id'}"/>
+                                    <field name="currency_id"/>
+                                    <field name="created_at"/>
+                                    <field name="updated_at"/>
+                                </group>
+                            </group>
+                            <group string="Courier Details">
+                                <group>
+                                    <field name="courier_name"/>
+                                    <field name="courier_phone" widget="phone"/>
+                                </group>
+                                <group>
+                                    <field name="courier_vehicle_type"/>
+                                    <field name="courier_vehicle_make"/>
+                                    <field name="courier_vehicle_model"/>
+                                    <field name="courier_vehicle_color"/>
+                                    <field name="courier_license_plate"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Pickup">
+                             <group>
+                                <field name="pickup_name"/>
+                                <field name="pickup_phone" widget="phone"/>
+                                <field name="pickup_address_formatted" widget="text"/>
+                                <field name="pickup_notes" />
+                                <field name="pickup_eta" />
+                                <field name="pickup_deadline" />
+                            </group>
+                        </page>
+                        <page string="Dropoff">
+                            <group>
+                                <field name="dropoff_name"/>
+                                <field name="dropoff_phone" widget="phone"/>
+                                <field name="dropoff_address_formatted" widget="text"/>
+                                <field name="dropoff_notes" />
+                                <field name="dropoff_eta" />
+                                <field name="dropoff_deadline" />
+                            </group>
+                        </page>
+                        <page string="Raw Data (Debug)">
+                            <field name="raw_delivery_details" readonly="1" options="{'class': 'json-viewer'}"/>
+                        </page>
+                    </notebook>
+                    <footer>
+                        <button name="fetch_delivery_details" string="Get Details" type="object" class="btn-primary"/>
+                        <button string="Cancel" class="btn-secondary" special="cancel"/>
+                    </footer>
+                </form>
+            </field>
+        </record>
+    </data>
+</odoo>

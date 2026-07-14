@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_picking_form_inherit_little_delivery_custom" model="ir.ui.view">
+        <field name="name">stock.picking.form.inherit.little.delivery.custom</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock_delivery.view_picking_withcarrier_out_form"/>
+        <field name="arch" type="xml">
+            
+            <!-- Header buttons for manual actions -->
+            <xpath expr="//header" position="inside">
+                <button
+                    name="get_little_shipment_status"
+                    string="Get Status (Little Cab)"
+                    type="object"
+                    class="oe_highlight"
+                    invisible="delivery_type != 'little_cab' or not carrier_tracking_ref"/>
+                <button
+                    name="cancel_shipment"
+                    string="Cancel Delivery (Little Cab)"
+                    type="object"
+                    confirm="Are you sure you want to cancel this Little Cab delivery? This action cannot be undone."
+                    invisible="delivery_type != 'little_cab' or not carrier_tracking_ref or (little_delivery_workflow_state and little_delivery_workflow_state not in ('pending_courier', 'courier_pickup_imminent'))"/>
+            </xpath>
+
+            <field name="partner_id" position="after">
+                <field name="delivery_type" invisible="1"/>
+                <field name="little_delivery_workflow_state" invisible="1"/>
+                <!-- Technical flag used in button invisibility domain -->
+                <field name="little_request_in_progress" invisible="1"/>
+            </field>
+            
+            <button name="send_to_shipper" position="after">
+                <button name="call_little_cab_shipper"
+                        string="Call Little Cab"
+                        type="object"
+                        class="oe_highlight"
+                        invisible="delivery_type != 'little_cab' or state != 'done' or little_request_in_progress or (carrier_tracking_ref and (little_delivery_workflow_state not in ('canceled_merchant', 'canceled_little', False)))"/>
+            </button>
+            
+            <!-- Hide the original send_to_shipper button when Little Cab is selected to avoid confusion -->
+            <button name="send_to_shipper" position="attributes">
+                <attribute name="invisible" add="delivery_type == 'little_cab'" separator=" or "/>
+            </button>
+
+            <xpath expr="//page[@name='extra']" position="before">
+                <page string="Courier &amp; Status Information" name="delivery_status_info" invisible="delivery_type != 'little_cab'">
+                    <group string="Status Information">
+                        <field name="little_delivery_workflow_state" readonly="1"/>
+                        <field name="delivery_id" readonly="1"/>
+                        <field name="tracking_url" widget="url" readonly="1"/> 
+                        <field name="delivery_status" readonly="1"/>
+                        <field name="delivery_fee" widget="monetary" options="{'currency_field': 'currency_id'}" readonly="1"/>
+                        <field name="external_delivery_id" readonly="1"/>
+                    </group>                            
+                    <group string="Courier Details"> 
+                        <field name="courier_name"/>
+                        <field name="courier_phone" widget="phone"/>
+                        <field name="courier_vehicle_type"/>
+                        <field name="courier_vehicle_color"/>
+                        <field name="courier_vehicle_make"/>
+                        <field name="courier_vehicle_model"/>
+                        <field name="courier_license_plate"/>
+                    </group>
+                    <group string="Courier Location"> 
+                        <field name="courier_lat" /> 
+                        <field name="courier_lng" /> 
+                        <field name="courier_imminent" widget="toggle_button"/>
+                    </group>
+                </page>
+            </xpath>
+
+            <xpath expr="//page[@name='operations']" position="after">
+                <page string="Delivery Options" name="delivery_options" invisible="delivery_type != 'little_cab'">
+                                          
+                    <group string="Delivery Settings">
+                        <field name="x_little_deliverable_action"/>
+                        <field name="x_pickup_notes"/>
+                        <field name="x_little_dropoff_notes"/>
+                    </group>
+
+                    <group string="Dropoff Verification Requirements">
+                        <group>
+                            <field name="x_little_dropoff_signature_enabled"/>
+                        </group>
+                    </group>
+                            
+                    <group string="Barcodes to Scan">
+                        <field name="x_little_dropoff_barcodes_ids">
+                            <list editable="bottom">
+                                <field name="value"/>
+                                <field name="type"/>
+                            </list>
+                        </field>
+                    </group>
+
+                    <group string= "Other Verification Option">
+                        <field name="x_little_dropoff_pincode_enabled"/>
+                        <field name="x_little_dropoff_identification_min_age"/>
+                        <field name="x_little_dropoff_picture_required"/>
+                    </group>    
+                    
+                </page>
+            </xpath>
+     
+        </field>
+    </record>
+
+    <record id="view_picking_tree_inherit_little_delivery_custom" model="ir.ui.view">
+        <field name="name">stock.picking.tree.inherit.little.delivery.custom</field>
+        <field name="model">stock.picking</field>
+        <field name="inherit_id" ref="stock.vpicktree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//field[@name='state']" position="after">
+                <field name="delivery_type" invisible="1"/>
+                <field name="carrier_tracking_ref" invisible="1"/>
+                <button name="%(little_carrier.action_little_cab_get_delivery_wizard)d"
+                        string="Get Little Cab Delivery Status"
+                        type="action"
+                        context="{'default_little_delivery_id_input': carrier_tracking_ref}"
+                        invisible="delivery_type != 'little_cab' or not carrier_tracking_ref"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

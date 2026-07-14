@@ -1,0 +1,6 @@
+"id","name","model_id:id","group_id:id","perm_read","perm_write","perm_create","perm_unlink"
+"access_little_cab_delivery_record","little.cab.delivery.record.access","model_little_cab_delivery_record","base.group_user",1,1,1,1
+"access_little_cab_list_deliveries_wizard","little.cab.list.deliveries.wizard.access","model_little_cab_list_deliveries_wizard","base.group_user",1,1,1,1
+"access_little_cab_get_delivery_wizard","little.cab.get.delivery.wizard.access","model_little_cab_get_delivery_wizard","base.group_user",1,1,1,1
+"access_little_cab_manifest_item_user","Little Cab Manifest Item User Access","model_little_cab_manifest_item","base.group_user",1,1,1,1
+"access_little_delivery_barcode_user","little.delivery.barcode.user","model_little_delivery_barcode","base.group_user",1,1,1,1
